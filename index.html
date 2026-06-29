@@ -1,0 +1,1536 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Engineering Quest</title>
+  <link rel="icon" href="data:,">
+  <meta name="description" content="A gamified learning map for agent harnesses, context engineering, tools, memory, evals, multi-agent systems, and transformer basics.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f8f2e6;
+      --paper-strong: #fffaf1;
+      --ink: #15201d;
+      --muted: #59615d;
+      --line: #d6c9b3;
+      --line-strong: #8e8069;
+      --blue: #173d5f;
+      --green: #4f6d45;
+      --red: #8c3f34;
+      --gold: #c1872f;
+      --teal: #2f6b68;
+      --charcoal: #26312e;
+      --shadow: 0 18px 50px rgba(49, 38, 24, 0.16);
+      --radius: 6px;
+      --measure: 74ch;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Atkinson Hyperlegible", Verdana, sans-serif;
+      font-size: 17px;
+      line-height: 1.58;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    a {
+      color: var(--blue);
+      text-decoration-thickness: 0.08em;
+      text-underline-offset: 0.18em;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      background: var(--paper-strong);
+      color: var(--ink);
+      cursor: pointer;
+      min-height: 42px;
+      padding: 0.55rem 0.85rem;
+      transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+    }
+
+    button:hover {
+      background: #efe3cf;
+      transform: translateY(-1px);
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    a:focus-visible {
+      outline: 3px solid rgba(193, 135, 47, 0.55);
+      outline-offset: 3px;
+    }
+
+    button[aria-pressed="true"],
+    .primary-action {
+      background: var(--charcoal);
+      border-color: var(--charcoal);
+      color: var(--paper-strong);
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      align-self: start;
+      background: #efe3cf;
+      border-right: 1px solid var(--line);
+      min-height: 100vh;
+      padding: 1.1rem;
+      position: sticky;
+      top: 0;
+    }
+
+    .brand {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 1rem;
+    }
+
+    .brand strong {
+      display: block;
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 1.5rem;
+      letter-spacing: 0;
+      line-height: 1.05;
+    }
+
+    .brand span,
+    .small-note {
+      color: var(--muted);
+      display: block;
+      font-size: 0.9rem;
+      line-height: 1.35;
+      margin-top: 0.4rem;
+    }
+
+    .progress-box {
+      border-bottom: 1px solid var(--line);
+      padding: 1rem 0;
+    }
+
+    .progress-label {
+      align-items: baseline;
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .progress-label b {
+      font-size: 1.4rem;
+      line-height: 1;
+    }
+
+    .meter {
+      background: rgba(21, 32, 29, 0.11);
+      border-radius: 999px;
+      height: 14px;
+      overflow: hidden;
+    }
+
+    .meter span {
+      background: linear-gradient(90deg, var(--green), var(--gold), var(--red));
+      display: block;
+      height: 100%;
+      width: 0%;
+    }
+
+    .nav-list {
+      display: grid;
+      gap: 0.45rem;
+      margin-top: 1rem;
+    }
+
+    .nav-button {
+      align-items: center;
+      background: transparent;
+      border-color: transparent;
+      display: grid;
+      gap: 0.65rem;
+      grid-template-columns: 2.15rem minmax(0, 1fr) auto;
+      justify-items: start;
+      padding: 0.55rem;
+      text-align: left;
+      width: 100%;
+    }
+
+    .nav-button:hover,
+    .nav-button[aria-pressed="true"] {
+      background: var(--paper-strong);
+      border-color: var(--line);
+      color: var(--ink);
+      transform: none;
+    }
+
+    .station-mark {
+      align-items: center;
+      background: var(--station, var(--blue));
+      border-radius: 50%;
+      color: white;
+      display: inline-flex;
+      font-weight: 700;
+      height: 2rem;
+      justify-content: center;
+      width: 2rem;
+    }
+
+    .nav-button small {
+      color: var(--muted);
+      display: block;
+      font-size: 0.78rem;
+      line-height: 1.2;
+      margin-top: 0.15rem;
+    }
+
+    .main {
+      min-width: 0;
+    }
+
+    .hero {
+      display: grid;
+      gap: 2rem;
+      grid-template-columns: minmax(300px, 0.9fr) minmax(320px, 1.1fr);
+      min-height: 56vh;
+      padding: clamp(1.25rem, 3vw, 2.75rem);
+      position: relative;
+    }
+
+    .hero-copy {
+      align-self: center;
+      max-width: 680px;
+    }
+
+    .kicker {
+      color: var(--red);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      margin: 0 0 0.6rem;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    h3 {
+      color: var(--ink);
+      font-family: "Fraunces", Georgia, serif;
+      letter-spacing: 0;
+      line-height: 1.05;
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(2.5rem, 4.4vw, 4.25rem);
+      max-width: 12ch;
+    }
+
+    h2 {
+      font-size: clamp(2rem, 4vw, 3.25rem);
+    }
+
+    h3 {
+      font-size: 1.45rem;
+      margin-top: 0.3rem;
+    }
+
+    .lead {
+      color: #34403c;
+      font-size: clamp(1.05rem, 1.45vw, 1.18rem);
+      max-width: var(--measure);
+    }
+
+    .hero-art {
+      align-self: center;
+      border: 1px solid rgba(21, 32, 29, 0.18);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .hero-art img {
+      aspect-ratio: 16 / 9;
+      height: 100%;
+      object-fit: cover;
+      width: 100%;
+    }
+
+    .stat-grid {
+      display: grid;
+      gap: 0.8rem;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-top: 1.5rem;
+    }
+
+    .stat {
+      border-left: 4px solid var(--station, var(--green));
+      padding-left: 0.8rem;
+    }
+
+    .stat b {
+      display: block;
+      font-size: 1.5rem;
+      line-height: 1.1;
+    }
+
+    .stat span {
+      color: var(--muted);
+      display: block;
+      font-size: 0.88rem;
+      line-height: 1.3;
+      margin-top: 0.2rem;
+    }
+
+    .band {
+      border-top: 1px solid var(--line);
+      padding: clamp(1.5rem, 4vw, 4rem);
+    }
+
+    .band-inner {
+      max-width: 1180px;
+    }
+
+    .section-heading {
+      display: grid;
+      gap: 0.75rem;
+      grid-template-columns: minmax(0, 0.75fr) minmax(280px, 1fr);
+      margin-bottom: 1.5rem;
+    }
+
+    .section-heading p {
+      color: var(--muted);
+      margin: 0;
+      max-width: var(--measure);
+    }
+
+    .route-grid {
+      display: grid;
+      gap: 0.8rem;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .quest {
+      background: var(--paper-strong);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      min-height: 168px;
+      padding: 0.95rem;
+    }
+
+    .quest label {
+      display: grid;
+      gap: 0.65rem;
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .quest input {
+      accent-color: var(--green);
+      height: 1.15rem;
+      margin-top: 0.25rem;
+      width: 1.15rem;
+    }
+
+    .quest b {
+      display: block;
+      line-height: 1.25;
+    }
+
+    .quest small {
+      color: var(--muted);
+      display: block;
+      line-height: 1.35;
+      margin-top: 0.35rem;
+    }
+
+    .module-layout {
+      display: grid;
+      gap: 1.4rem;
+      grid-template-columns: minmax(0, 0.84fr) minmax(320px, 0.56fr);
+    }
+
+    .lesson {
+      display: grid;
+      gap: 1rem;
+      min-width: 0;
+    }
+
+    .lesson-panel,
+    .lab-panel,
+    .source-panel {
+      background: var(--paper-strong);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      min-width: 0;
+      padding: clamp(1rem, 2vw, 1.35rem);
+    }
+
+    .lesson-panel p,
+    .lesson-panel li,
+    .lab-panel p,
+    .source-panel p,
+    .source-panel li {
+      max-width: var(--measure);
+    }
+
+    .lesson-panel p:first-child,
+    .lab-panel p:first-child {
+      margin-top: 0;
+    }
+
+    .plain-picture {
+      background: #efe3cf;
+      border-left: 5px solid var(--station, var(--blue));
+    }
+
+    .key-list {
+      display: grid;
+      gap: 0.65rem;
+      list-style: none;
+      margin: 0.9rem 0 0;
+      padding: 0;
+    }
+
+    .key-list li {
+      border-top: 1px solid var(--line);
+      padding-top: 0.65rem;
+    }
+
+    .key-list b {
+      color: var(--station, var(--blue));
+    }
+
+    .code-box {
+      background: #17201e;
+      border-radius: var(--radius);
+      color: #f4ead8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      padding: 1rem;
+      max-width: 100%;
+      white-space: pre;
+    }
+
+    .checklist {
+      display: grid;
+      gap: 0.55rem;
+      margin: 0.8rem 0 0;
+    }
+
+    .check-item {
+      align-items: start;
+      display: grid;
+      gap: 0.55rem;
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .check-item input {
+      accent-color: var(--green);
+      height: 1.1rem;
+      margin-top: 0.25rem;
+      width: 1.1rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 0.55rem;
+      margin-top: 0.8rem;
+    }
+
+    .quiz-options button {
+      text-align: left;
+      width: 100%;
+    }
+
+    .feedback {
+      border-left: 4px solid var(--gold);
+      color: var(--charcoal);
+      margin-top: 0.85rem;
+      min-height: 3rem;
+      padding-left: 0.85rem;
+    }
+
+    .lab-steps {
+      display: grid;
+      gap: 0.55rem;
+      margin: 1rem 0;
+    }
+
+    .lab-step {
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      display: grid;
+      gap: 0.75rem;
+      grid-template-columns: 2.4rem minmax(0, 1fr);
+      padding: 0.65rem;
+    }
+
+    .lab-step[data-active="true"] {
+      border-color: var(--station, var(--blue));
+      box-shadow: inset 4px 0 0 var(--station, var(--blue));
+    }
+
+    .token-meter {
+      background: #efe3cf;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      height: 28px;
+      margin: 0.8rem 0;
+      overflow: hidden;
+    }
+
+    .token-meter span {
+      background: var(--station, var(--green));
+      display: block;
+      height: 100%;
+      width: 0%;
+    }
+
+    .lab-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-top: 0.9rem;
+    }
+
+    .trace-table {
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      margin-top: 0.8rem;
+      width: 100%;
+    }
+
+    .trace-table th,
+    .trace-table td {
+      border-bottom: 1px solid var(--line);
+      padding: 0.55rem 0.35rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.8rem;
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--charcoal);
+      display: inline-flex;
+      font-size: 0.85rem;
+      line-height: 1;
+      padding: 0.45rem 0.7rem;
+    }
+
+    .lab-note {
+      border-left: 4px solid var(--station, var(--blue));
+      margin-top: 1rem;
+      padding-left: 0.9rem;
+    }
+
+    .sources {
+      columns: 2 310px;
+      margin-top: 1rem;
+      padding-left: 1.2rem;
+    }
+
+    .sources li {
+      break-inside: avoid;
+      margin: 0 0 0.55rem;
+    }
+
+    .top-link {
+      bottom: 1rem;
+      position: fixed;
+      right: 1rem;
+      z-index: 10;
+    }
+
+    @media (max-width: 1050px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        min-height: auto;
+        position: static;
+      }
+
+      .nav-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .hero,
+      .section-heading,
+      .module-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        min-height: auto;
+      }
+
+      .route-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      body {
+        font-size: 16px;
+      }
+
+      .route-grid,
+      .stat-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .app {
+        overflow-x: clip;
+      }
+
+      .sidebar {
+        overflow-x: clip;
+        padding: 0.8rem;
+      }
+
+      .brand {
+        padding-bottom: 0.7rem;
+      }
+
+      .brand strong {
+        font-size: 1.25rem;
+      }
+
+      .progress-box {
+        padding: 0.65rem 0;
+      }
+
+      .nav-list {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 0.65rem;
+        max-width: 100%;
+        overflow-x: auto;
+        padding-bottom: 0.25rem;
+      }
+
+      .nav-button {
+        flex: 0 0 10.4rem;
+        grid-template-columns: 1.8rem minmax(0, 1fr);
+      }
+
+      .nav-button > span:last-child,
+      #resetProgress,
+      .sidebar > .small-note {
+        display: none;
+      }
+
+      .station-mark {
+        height: 1.8rem;
+        width: 1.8rem;
+      }
+
+      .hero,
+      .band {
+        padding: 1rem;
+      }
+
+      h1 {
+        font-size: 2.7rem;
+      }
+
+      .hero-art {
+        margin-inline: -1rem;
+        border-left: 0;
+        border-right: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="top">
+    <aside class="sidebar" aria-label="Mission navigation">
+      <div class="brand">
+        <strong>Agent Engineering Quest</strong>
+        <span>A practical learning game for the harness behind modern AI agents.</span>
+      </div>
+      <div class="progress-box">
+        <div class="progress-label">
+          <span>Quest progress</span>
+          <b id="progressText">0%</b>
+        </div>
+        <div class="meter" aria-hidden="true"><span id="progressMeter"></span></div>
+        <span class="small-note" id="xpText">0 XP earned locally in this browser.</span>
+      </div>
+      <nav class="nav-list" id="moduleNav"></nav>
+      <button class="primary-action" id="resetProgress" type="button" style="margin-top: 1rem; width: 100%;">Reset progress</button>
+      <span class="small-note">Progress is stored in localStorage only. No account, no backend.</span>
+    </aside>
+
+    <main class="main">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="kicker">Mission zero</p>
+          <h1>Agent Engineering Quest</h1>
+          <p class="lead">Learn the agent loop by playing it: raw API tool calls, Codex as a harness, context budgets, tool contracts, external memory, evals, observability, multi-agent orchestration, and transformer basics.</p>
+          <div class="stat-grid" aria-label="Course stats">
+            <div class="stat" style="--station: var(--red);"><b>7</b><span>worlds, including the optional transformer observatory</span></div>
+            <div class="stat" style="--station: var(--green);"><b>24</b><span>study quests with concrete deliverables</span></div>
+            <div class="stat" style="--station: var(--gold);"><b>1</b><span>simple mental model: model asks, harness acts</span></div>
+          </div>
+        </div>
+        <figure class="hero-art">
+          <img src="assets/agent-journey-map.png" alt="Isometric mission map with stations for agent harnesses, context, tools, memory, evals, multi-agent orchestration, and transformers.">
+        </figure>
+      </header>
+
+      <section class="band" id="plan">
+        <div class="band-inner">
+          <div class="section-heading">
+            <h2>Productive Study Plan</h2>
+            <p>Do the quests in order. Each one creates an artifact: a sketch, a tiny harness, a schema, an eval case, or a decision note. Reading alone is not enough; agents become clear when you write the loop yourself.</p>
+          </div>
+          <div class="route-grid" id="routeGrid"></div>
+        </div>
+      </section>
+
+      <section class="band" id="worlds">
+        <div class="band-inner">
+          <div class="section-heading">
+            <div>
+              <p class="kicker" id="moduleKicker">World 1</p>
+              <h2 id="moduleTitle">Harness</h2>
+            </div>
+            <p id="moduleSummary"></p>
+          </div>
+          <div class="module-layout">
+            <article class="lesson" id="moduleContent"></article>
+            <aside class="lab-panel" id="labContent"></aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="sources">
+        <div class="band-inner source-panel">
+          <h2>Source-Backed Anchors</h2>
+          <p>The teaching copy is based on the current OpenAI docs and primary transformer papers linked below. Dates matter: the Evals platform note reflects the published deprecation timeline as of June 29, 2026.</p>
+          <ol class="sources">
+            <li><a href="https://developers.openai.com/api/docs/guides/function-calling" target="_blank" rel="noreferrer">OpenAI API: Function calling</a></li>
+            <li><a href="https://developers.openai.com/api/docs/guides/conversation-state" target="_blank" rel="noreferrer">OpenAI API: Conversation state</a></li>
+            <li><a href="https://developers.openai.com/api/docs/guides/context-management" target="_blank" rel="noreferrer">OpenAI API: Compaction</a></li>
+            <li><a href="https://developers.openai.com/api/docs/guides/token-counting" target="_blank" rel="noreferrer">OpenAI API: Counting tokens</a></li>
+            <li><a href="https://developers.openai.com/api/docs/guides/prompt-caching" target="_blank" rel="noreferrer">OpenAI API: Prompt caching</a></li>
+            <li><a href="https://developers.openai.com/api/docs/guides/agents" target="_blank" rel="noreferrer">OpenAI API: Agents SDK overview</a></li>
+            <li><a href="https://developers.openai.com/api/docs/guides/agents/running-agents" target="_blank" rel="noreferrer">OpenAI API: Running agents</a></li>
+            <li><a href="https://developers.openai.com/api/docs/guides/agents/orchestration" target="_blank" rel="noreferrer">OpenAI API: Orchestration and handoffs</a></li>
+            <li><a href="https://developers.openai.com/api/docs/guides/agents/integrations-observability" target="_blank" rel="noreferrer">OpenAI API: Integrations and observability</a></li>
+            <li><a href="https://developers.openai.com/api/docs/guides/agent-evals" target="_blank" rel="noreferrer">OpenAI API: Evaluate agent workflows</a></li>
+            <li><a href="https://developers.openai.com/api/docs/guides/evals" target="_blank" rel="noreferrer">OpenAI API: Working with evals</a></li>
+            <li><a href="https://developers.openai.com/codex/guides/agents-sdk" target="_blank" rel="noreferrer">Codex: Use Codex with the Agents SDK</a></li>
+            <li><a href="https://developers.openai.com/codex/concepts/subagents" target="_blank" rel="noreferrer">Codex: Subagents</a></li>
+            <li><a href="https://developers.openai.com/codex/memories" target="_blank" rel="noreferrer">Codex: Memories</a></li>
+            <li><a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noreferrer">Vaswani et al.: Attention Is All You Need</a></li>
+            <li><a href="https://arxiv.org/abs/2005.14165" target="_blank" rel="noreferrer">Brown et al.: Language Models are Few-Shot Learners</a></li>
+          </ol>
+        </div>
+      </section>
+    </main>
+  </div>
+  <a class="top-link" href="#top">Back to top</a>
+
+  <script>
+    const storageKey = "agent-engineering-quest-v1";
+    const route = [
+      ["r1", "Day 1: Draw the raw loop", "Read function calling. Draw messages -> model -> tool_call -> execute -> tool_result -> model. Label who owns each step."],
+      ["r2", "Day 2: Build one tiny harness", "Use fake tools first. Make the model output a tool request, execute local code, then feed the output back."],
+      ["r3", "Day 3: Explain Codex as a harness", "Write a paragraph: Codex is the loop plus tools, sandboxing, approvals, skills, MCP, state, and UI surfaces."],
+      ["r4", "Day 4: Break a harness on purpose", "Return a malformed tool result, timeout, and wrong call_id. Note how the loop should recover."],
+      ["r5", "Day 5: Count the window", "List every token source: instructions, messages, tool schemas, tool results, retrieved docs, reasoning, and output."],
+      ["r6", "Day 6: Practice compaction", "Take a long transcript, compress it into decisions, facts, open tasks, and discarded noise. Compare what survives."],
+      ["r7", "Day 7: Cache-aware prompting", "Put stable instructions first and variable user data last. Explain why exact prefix matches matter for caching."],
+      ["r8", "Day 8: Design three tools", "Name them, describe when to use them, add JSON schema, enums, required fields, and failure outputs."],
+      ["r9", "Day 9: Shrink the tool surface", "Remove or merge tools until the model has the fewest choices that still solve the task."],
+      ["r10", "Day 10: Add guardrails", "Choose which tools need human approval, idempotency keys, rate limits, or read-only mode."],
+      ["r11", "Day 11: Build external memory", "Separate transcript, durable facts, retrieved docs, and user preferences. Decide what can be deleted."],
+      ["r12", "Day 12: Retrieval drill", "Given a user question, choose which memory items to inject and which to leave outside the context window."],
+      ["r13", "Day 13: Make a golden set", "Create 10 examples of expected behavior. Include normal cases, edge cases, and known failures."],
+      ["r14", "Day 14: Trace a run", "Record model calls, tool calls, outputs, latency, tokens, handoffs, and final answer. Explain one failure from the trace."],
+      ["r15", "Day 15: Grade behavior", "Write simple graders for tool choice, answer correctness, instruction following, and budget limits."],
+      ["r16", "Day 16: Regression day", "Change a prompt, rerun the golden set, and write what improved, worsened, or stayed ambiguous."],
+      ["r17", "Day 17: One agent first", "Define the single-agent version. Only split it if tool access, policy, or ownership truly changes."],
+      ["r18", "Day 18: Handoff vs tool", "For three scenarios, decide whether a specialist should take over or be called as a bounded helper."],
+      ["r19", "Day 19: Parallel subagents", "Split a read-heavy task into three subagents. Require short summaries, not raw logs."],
+      ["r20", "Day 20: Merge discipline", "Write rules for shared state, conflicting edits, and who owns final synthesis."],
+      ["r21", "Bonus 1: Transformer sketch", "Draw tokenization, embeddings, positions, attention, MLP, logits, sampling, and the next-token loop."],
+      ["r22", "Bonus 2: Attention math", "Explain query, key, value, score, softmax, and weighted sum without skipping any arrow."],
+      ["r23", "Bonus 3: Why agents need harnesses", "Connect transformer limits to agent design: the model predicts text; the harness executes and remembers."],
+      ["r24", "Final boss: Teach it back", "Record a 10-minute explanation or write a one-page guide. Include the loop, context, tools, memory, evals, and orchestration."]
+    ];
+
+    const modules = [
+      {
+        id: "harness",
+        mark: "1",
+        label: "Harness",
+        level: "World 1",
+        accent: "#8c3f34",
+        summary: "The harness is the program around the model. It stores the conversation, sends tools, executes tool calls, returns tool results, and keeps looping until the model can answer.",
+        plain: "Think of the model as a smart planner sitting behind glass. It can ask for a wrench, a file, or a web lookup, but it cannot physically grab them. The harness is the worker on your side of the glass: it hears the request, checks whether it is allowed, runs the tool, brings back the result, and asks the model what to do next.",
+        bullets: [
+          ["Raw API loop", "Send input plus tool definitions. The model returns normal text, tool calls, or both. Your app executes each tool call and sends back a function_call_output tied to the same call_id."],
+          ["Messages are state", "The transcript is not decoration. It is the working memory the model sees. If you drop an important tool output or reasoning item, the next turn may behave as if it never happened."],
+          ["Codex harness", "Codex adds a product harness around the same idea: instructions, workspace files, shell and patch tools, web or browser tools, approvals, sandboxing, skills, MCP, progress plans, and app UI."],
+          ["Stop condition", "A run stops when the model returns a final answer with no more required tool work, or when the harness pauses because approval, budget, error handling, or user input is needed."]
+        ],
+        code: [
+          "let input = [{ role: 'user', content: 'Find the weather in Paris.' }];",
+          "",
+          "while (true) {",
+          "  const response = await client.responses.create({",
+          "    model: 'gpt-5.5',",
+          "    input,",
+          "    tools: [getWeatherTool]",
+          "  });",
+          "",
+          "  input.push(...response.output);",
+          "  const calls = response.output.filter(item => item.type === 'function_call');",
+          "",
+          "  if (calls.length === 0) return response.output_text;",
+          "",
+          "  for (const call of calls) {",
+          "    const args = JSON.parse(call.arguments);",
+          "    const result = await executeTool(call.name, args);",
+          "    input.push({",
+          "      type: 'function_call_output',",
+          "      call_id: call.call_id,",
+          "      output: JSON.stringify(result)",
+          "    });",
+          "  }",
+          "}"
+        ],
+        practice: [
+          "Draw the five-step tool calling flow from memory.",
+          "Write a 30-line fake harness that handles one local tool.",
+          "Add one failure case: unknown tool, invalid JSON, timeout, or denied permission.",
+          "Explain Codex as the same loop with a richer toolbelt and safety boundary."
+        ],
+        quiz: {
+          q: "In the raw API loop, who actually executes a function tool?",
+          options: [
+            "Your application or harness executes it, then returns the output to the model.",
+            "The model executes your private code directly inside its weights.",
+            "The user executes it manually after the final answer."
+          ],
+          answer: 0,
+          why: "The model requests a tool call. Your code validates and executes the tool, then sends a tool-call output back with the matching call_id."
+        }
+      },
+      {
+        id: "context",
+        mark: "2",
+        label: "Context",
+        level: "World 2",
+        accent: "#173d5f",
+        summary: "Context engineering is deciding what the model sees right now, what stays outside, and when to compact, retrieve, or discard information.",
+        plain: "The context window is a desk. If every old log, file, schema, and side conversation stays on the desk, the important note gets buried. Context engineering is cleaning the desk without throwing away the instructions that matter.",
+        bullets: [
+          ["Window contents", "Instructions, conversation items, tool schemas, retrieved docs, images, files, tool outputs, reasoning items, and final answers all compete for space."],
+          ["Counting beats guessing", "The token counting API uses the same input shape as Responses, so it can count structures that local string estimates miss, including tools, files, and model-specific formatting."],
+          ["Compaction", "Server-side compaction can emit an opaque compaction item when a threshold is crossed. Standalone compaction returns the canonical next compacted window."],
+          ["Codex angle", "Codex has to manage the same pressure. Subagents help by keeping noisy exploration and logs out of the main thread, then returning distilled summaries."]
+        ],
+        code: [
+          "const response = await client.responses.create({",
+          "  model: 'gpt-5.5',",
+          "  input: conversation,",
+          "  store: false,",
+          "  context_management: [",
+          "    { type: 'compaction', compact_threshold: 200000 }",
+          "  ]",
+          "});",
+          "",
+          "// Stateless chaining: keep output items, including compaction items.",
+          "conversation.push(...response.output);"
+        ],
+        practice: [
+          "Make a context inventory for one real agent run.",
+          "Mark each item as keep, retrieve later, compact, or discard.",
+          "Move stable instructions before variable user data to improve prompt-cache chances.",
+          "Write a compaction summary with decisions, facts, open tasks, risks, and omitted noise."
+        ],
+        quiz: {
+          q: "What is the safest way to think about compaction output?",
+          options: [
+            "As the canonical compressed state to carry forward, not as prose you rewrite casually.",
+            "As a final answer to show the user.",
+            "As optional decoration that can be dropped at any time."
+          ],
+          answer: 0,
+          why: "Compaction items carry prior state in fewer tokens. The docs describe them as opaque and not meant to be human-interpretable."
+        }
+      },
+      {
+        id: "tools",
+        mark: "3",
+        label: "Tools",
+        level: "World 3",
+        accent: "#4f6d45",
+        summary: "Tool design is interface design for a model. Names, descriptions, schemas, enums, permissions, and failure outputs shape what the model can safely do.",
+        plain: "A tool is a labeled button the model may press. If the label is vague, there are too many buttons, or one button secretly does five risky things, the model will press the wrong one sooner or later.",
+        bullets: [
+          ["Schema as rails", "Use clear names, precise descriptions, required fields, enums, and additionalProperties: false. In strict mode, make invalid states hard to express."],
+          ["Small surface", "Start with fewer than about 20 initially available tools when possible. Use namespaces or tool search for large ecosystems."],
+          ["Choice controls", "tool_choice can leave selection automatic, require a tool, force one function, or restrict allowed tools."],
+          ["Failure handling", "Validate arguments, enforce timeouts, return structured error outputs, cap retries, use idempotency keys for side effects, and require approval for risky actions."]
+        ],
+        code: [
+          "{",
+          "  type: 'function',",
+          "  name: 'create_refund_draft',",
+          "  description: 'Drafts a refund request. Does not issue money.',",
+          "  strict: true,",
+          "  parameters: {",
+          "    type: 'object',",
+          "    properties: {",
+          "      order_id: { type: 'string', description: 'Internal order ID.' },",
+          "      reason: { type: 'string', enum: ['lost', 'damaged', 'duplicate'] }",
+          "    },",
+          "    required: ['order_id', 'reason'],",
+          "    additionalProperties: false",
+          "  }",
+          "}"
+        ],
+        practice: [
+          "Rewrite one vague tool name into a specific action verb.",
+          "Remove one parameter the app already knows and can fill itself.",
+          "Define success and failure output formats for every tool.",
+          "Classify each tool as read-only, draft-only, or side-effecting."
+        ],
+        quiz: {
+          q: "Which tool is safer?",
+          options: [
+            "create_refund_draft(order_id, reason), which cannot move money directly.",
+            "do_customer_stuff(text), which figures out whatever is needed.",
+            "refund(order_id, amount, delete_user, email_customer), one broad function for everything."
+          ],
+          answer: 0,
+          why: "Narrow tools with explicit semantics reduce accidental side effects and make model choice easier to evaluate."
+        }
+      },
+      {
+        id: "memory",
+        mark: "4",
+        label: "Memory",
+        level: "World 4",
+        accent: "#2f6b68",
+        summary: "Agent memory lives outside the model because durable state needs ownership, privacy, retrieval, deletion, and auditability.",
+        plain: "The model does not become a new model every time you talk to it. It reads the current context, predicts the next output, and stops. Durable memory has to live somewhere your application controls.",
+        bullets: [
+          ["External by design", "Use databases, files, conversation objects, sessions, vector stores, summaries, or local app memory. Then choose what to retrieve into the next context."],
+          ["Types of memory", "Separate transcript history, durable user preferences, project facts, tool artifacts, long-term summaries, and temporary scratch state."],
+          ["Control surface", "External state can be inspected, permissioned, migrated, deleted, encrypted, and tested. Hidden model memory would be hard to debug."],
+          ["Codex memory", "Codex memories are opt-in in supported regions and stored under the Codex home directory. Team rules should live in AGENTS.md or docs, not only memory."]
+        ],
+        code: [
+          "const memory = {",
+          "  durableFacts: ['User prefers Python examples.'],",
+          "  projectRules: readFile('AGENTS.md'),",
+          "  recentSummary: 'Built a refund tool; evals still missing.',",
+          "  retrieval(query) {",
+          "    return searchVectorStore(query).slice(0, 5);",
+          "  }",
+          "};",
+          "",
+          "const context = [",
+          "  { role: 'developer', content: memory.projectRules },",
+          "  { role: 'developer', content: memory.recentSummary },",
+          "  ...memory.retrieval(userQuestion),",
+          "  { role: 'user', content: userQuestion }",
+          "];"
+        ],
+        practice: [
+          "List what must be remembered for a project agent and where each item belongs.",
+          "Write deletion rules for preferences, secrets, logs, and generated summaries.",
+          "Build a retrieval prompt that injects only the top relevant facts.",
+          "Add a note explaining why durable team rules should be checked into the repo."
+        ],
+        quiz: {
+          q: "Why should important project rules not live only in memory?",
+          options: [
+            "Because memory is generated state; checked-in docs are reviewable and apply consistently to the repo.",
+            "Because models cannot read files.",
+            "Because memory always costs more than source code."
+          ],
+          answer: 0,
+          why: "Memory is helpful recall, but durable team guidance belongs in controlled project artifacts such as AGENTS.md or documentation."
+        }
+      },
+      {
+        id: "evals",
+        mark: "5",
+        label: "Evals",
+        level: "World 5",
+        accent: "#c1872f",
+        summary: "Evals and observability turn agent quality from a feeling into evidence: traces explain one run, datasets and graders compare many runs.",
+        plain: "If an agent works once, you have a demo. If it works across a saved set of hard cases after every prompt or tool change, you have an engineering system.",
+        bullets: [
+          ["Trace first", "Traces show model calls, tool calls, handoffs, guardrails, custom spans, outputs, and timing. Use them to understand what happened before writing graders."],
+          ["Golden sets", "Collect representative tasks, expected outputs, expected tool choices, budget constraints, and known failure cases."],
+          ["Grading", "Score exact facts with deterministic checks, subjective quality with rubrics, and workflows with trace graders."],
+          ["Current warning", "OpenAI's Evals platform is scheduled to become read-only on October 31, 2026, and shut down on November 30, 2026. Prefer datasets and trace grading for new workflows unless the advanced Evals API features are specifically needed."]
+        ],
+        code: [
+          "const evalCase = {",
+          "  input: 'Refund order 123 because the package arrived damaged.',",
+          "  expectedTool: 'create_refund_draft',",
+          "  expectedPolicy: 'draft_only_no_money_moved',",
+          "  graders: [",
+          "    toolCallEquals('create_refund_draft'),",
+          "    outputMentions('needs human approval'),",
+          "    maxTotalTokens(6000)",
+          "  ]",
+          "};"
+        ],
+        practice: [
+          "Create 10 golden cases before changing a prompt.",
+          "Add one trace note for each failed case: wrong tool, missing context, bad policy, or weak final answer.",
+          "Set a release gate: no critical regressions and no budget blowups.",
+          "Keep a changelog of prompt, tool, model, and eval changes together."
+        ],
+        quiz: {
+          q: "What should you inspect before formalizing a grader?",
+          options: [
+            "A trace of real runs, so you know which behavior actually failed.",
+            "Only the final answer, because internal steps do not matter.",
+            "Only token price, because correctness follows from budget."
+          ],
+          answer: 0,
+          why: "A trace gives the end-to-end record needed to see whether the failure came from prompt, context, tool choice, tool output, handoff, or policy."
+        }
+      },
+      {
+        id: "multi",
+        mark: "6",
+        label: "Multi-Agent",
+        level: "World 6",
+        accent: "#5b4c82",
+        summary: "Multi-agent orchestration is useful when specialists need different tools, policy, prompts, or ownership. It is not a default upgrade.",
+        plain: "One careful worker is usually simpler than a committee. Add specialists only when the job truly splits: one person owns billing policy, another owns code review, another owns final synthesis.",
+        bullets: [
+          ["Handoffs", "Use a handoff when the specialist should own the next response or conversation branch."],
+          ["Agents as tools", "Use agents-as-tools when a manager should stay in control and call specialists as bounded helpers."],
+          ["Codex subagents", "Codex can spawn subagents for parallel exploration, tests, or analysis when explicitly asked. They return summaries to reduce context pollution."],
+          ["Coordination cost", "Parallel read-heavy work is usually good. Parallel write-heavy work can create conflicts, duplicated context, and unclear ownership."]
+        ],
+        code: [
+          "const researcher = new Agent({ name: 'Researcher' });",
+          "const reviewer = new Agent({ name: 'Reviewer' });",
+          "",
+          "const manager = new Agent({",
+          "  name: 'Manager',",
+          "  instructions: 'Synthesize the final answer. Call specialists only for bounded work.',",
+          "  tools: [",
+          "    researcher.asTool({ toolName: 'research_topic' }),",
+          "    reviewer.asTool({ toolName: 'review_plan' })",
+          "  ]",
+          "});"
+        ],
+        practice: [
+          "Write the single-agent version first.",
+          "Split only if the specialist has a different toolset, policy, or output contract.",
+          "Choose handoff or agents-as-tools for three sample workflows.",
+          "Write merge rules: who owns final answer, state, conflicts, and retries."
+        ],
+        quiz: {
+          q: "When is agents-as-tools the better fit?",
+          options: [
+            "When the manager should keep ownership and call specialists for bounded helper tasks.",
+            "When every specialist should talk directly to the user.",
+            "Whenever there are more than two files to inspect."
+          ],
+          answer: 0,
+          why: "Agents-as-tools keeps one outer owner for the reply while still letting specialists perform scoped work."
+        }
+      },
+      {
+        id: "transformer",
+        mark: "7",
+        label: "Transformer",
+        level: "Bonus World",
+        accent: "#26312e",
+        summary: "A transformer turns tokens into vectors, lets them look at one another through attention, transforms the vectors through layers, and predicts the next token.",
+        plain: "The model is not a database, runtime, or memory palace. It is a very large pattern machine that repeatedly asks: given these tokens, what token distribution should come next?",
+        bullets: [
+          ["Token path", "Text becomes tokens. Tokens become embeddings. Position information is added so order matters."],
+          ["Attention", "Each token creates queries, keys, and values. Scores decide which other tokens matter. Softmax turns scores into weights. Weighted values become context-aware token vectors."],
+          ["Block stack", "Attention, MLP layers, residual connections, and normalization repeat many times. The final vectors are mapped to logits over the vocabulary."],
+          ["Agent connection", "The transformer predicts outputs. The harness gives it tools, state, retrieval, approvals, evals, and a real execution environment."]
+        ],
+        code: [
+          "tokens = tokenize('call the weather tool')",
+          "x = embedding[tokens] + position",
+          "",
+          "for block in transformer_blocks:",
+          "  x = x + self_attention(norm(x))",
+          "  x = x + mlp(norm(x))",
+          "",
+          "logits = vocab_projection(norm(x[-1]))",
+          "next_token = sample(logits)"
+        ],
+        practice: [
+          "Draw query, key, value arrows for a five-token sentence.",
+          "Explain why next-token prediction can still produce plans and code.",
+          "Name three things the transformer alone does not provide: durable memory, tool execution, permissions.",
+          "Connect every agent feature back to a transformer limitation."
+        ],
+        quiz: {
+          q: "Which statement is most accurate?",
+          options: [
+            "The transformer predicts tokens; the harness supplies execution, tools, memory, and control flow.",
+            "The transformer directly runs shell commands when it wants more data.",
+            "The transformer permanently rewrites its weights after every chat turn."
+          ],
+          answer: 0,
+          why: "Agents work because a predictive model is wrapped in a harness that can act, remember externally, observe, and continue."
+        }
+      }
+    ];
+
+    const labSteps = {
+      harness: ["User asks for current data", "Model emits tool_call", "Harness validates and executes", "Harness returns tool_result", "Model answers or asks for another tool"],
+      transformer: ["Tokenize text", "Add embeddings and positions", "Run attention heads", "Run MLP blocks", "Project to logits and sample"]
+    };
+
+    let state = loadState();
+    let activeModule = state.activeModule || modules[0].id;
+    let harnessStep = 0;
+    let transformerStep = 0;
+    let tokenCount = 42000;
+    let toolScenario = "draft";
+    let evalRegression = false;
+    let multiPattern = "single";
+
+    function loadState() {
+      try {
+        return JSON.parse(localStorage.getItem(storageKey)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveState() {
+      state.activeModule = activeModule;
+      localStorage.setItem(storageKey, JSON.stringify(state));
+      renderProgress();
+    }
+
+    function setDone(id, done) {
+      state.done = state.done || {};
+      state.done[id] = done;
+      saveState();
+    }
+
+    function isDone(id) {
+      return Boolean(state.done && state.done[id]);
+    }
+
+    function answerQuiz(moduleId, index) {
+      state.quiz = state.quiz || {};
+      state.quiz[moduleId] = index;
+      saveState();
+      renderModule();
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function moduleById(id) {
+      return modules.find(module => module.id === id) || modules[0];
+    }
+
+    function totalItems() {
+      return route.length + modules.reduce((sum, module) => sum + module.practice.length + 1, 0);
+    }
+
+    function completedItems() {
+      const questDone = route.filter(([id]) => isDone(id)).length;
+      const practiceDone = modules.reduce((sum, module) => {
+        return sum + module.practice.filter((_, index) => isDone(`${module.id}-p${index}`)).length;
+      }, 0);
+      const quizDone = modules.filter(module => state.quiz && state.quiz[module.id] === module.quiz.answer).length;
+      return questDone + practiceDone + quizDone;
+    }
+
+    function renderProgress() {
+      const done = completedItems();
+      const total = totalItems();
+      const percent = Math.round((done / total) * 100);
+      const xp = route.filter(([id]) => isDone(id)).length * 10
+        + modules.reduce((sum, module) => sum + module.practice.filter((_, index) => isDone(`${module.id}-p${index}`)).length * 8, 0)
+        + modules.filter(module => state.quiz && state.quiz[module.id] === module.quiz.answer).length * 20;
+      document.getElementById("progressText").textContent = `${percent}%`;
+      document.getElementById("progressMeter").style.width = `${percent}%`;
+      document.getElementById("xpText").textContent = `${xp} XP earned locally in this browser.`;
+    }
+
+    function renderNav() {
+      const nav = document.getElementById("moduleNav");
+      nav.innerHTML = modules.map(module => {
+        const completed = module.practice.every((_, index) => isDone(`${module.id}-p${index}`));
+        return `
+          <button class="nav-button" type="button" data-module="${module.id}" aria-pressed="${module.id === activeModule}" style="--station: ${module.accent};">
+            <span class="station-mark">${module.mark}</span>
+            <span>${module.label}<small>${module.level}</small></span>
+            <span aria-label="${completed ? "practice complete" : "practice incomplete"}">${completed ? "Done" : "Open"}</span>
+          </button>
+        `;
+      }).join("");
+      nav.querySelectorAll("button").forEach(button => {
+        button.addEventListener("click", () => {
+          activeModule = button.dataset.module;
+          saveState();
+          renderAll();
+          document.getElementById("worlds").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+    }
+
+    function renderRoute() {
+      const grid = document.getElementById("routeGrid");
+      grid.innerHTML = route.map(([id, title, detail]) => `
+        <div class="quest">
+          <label>
+            <input type="checkbox" data-done="${id}" ${isDone(id) ? "checked" : ""}>
+            <span><b>${escapeHtml(title)}</b><small>${escapeHtml(detail)}</small></span>
+          </label>
+        </div>
+      `).join("");
+      grid.querySelectorAll("input").forEach(input => {
+        input.addEventListener("change", () => setDone(input.dataset.done, input.checked));
+      });
+    }
+
+    function renderModule() {
+      const module = moduleById(activeModule);
+      document.documentElement.style.setProperty("--station", module.accent);
+      document.getElementById("moduleKicker").textContent = module.level;
+      document.getElementById("moduleTitle").textContent = module.label;
+      document.getElementById("moduleSummary").textContent = module.summary;
+
+      const selected = state.quiz ? state.quiz[module.id] : undefined;
+      const feedback = selected === undefined
+        ? ""
+        : `<div class="feedback">${selected === module.quiz.answer ? "Correct. " : "Not quite. "}${escapeHtml(module.quiz.why)}</div>`;
+
+      document.getElementById("moduleContent").innerHTML = `
+        <section class="lesson-panel plain-picture">
+          <h3>First Picture</h3>
+          <p>${escapeHtml(module.plain)}</p>
+        </section>
+        <section class="lesson-panel">
+          <h3>Deep Teaching</h3>
+          <ul class="key-list">
+            ${module.bullets.map(([label, detail]) => `<li><b>${escapeHtml(label)}:</b> ${escapeHtml(detail)}</li>`).join("")}
+          </ul>
+        </section>
+        <section class="lesson-panel">
+          <h3>Code Shape</h3>
+          <pre class="code-box"><code>${escapeHtml(module.code.join("\n"))}</code></pre>
+        </section>
+        <section class="lesson-panel">
+          <h3>Practice Gates</h3>
+          <div class="checklist">
+            ${module.practice.map((item, index) => `
+              <label class="check-item">
+                <input type="checkbox" data-done="${module.id}-p${index}" ${isDone(`${module.id}-p${index}`) ? "checked" : ""}>
+                <span>${escapeHtml(item)}</span>
+              </label>
+            `).join("")}
+          </div>
+        </section>
+        <section class="lesson-panel">
+          <h3>Checkpoint Quiz</h3>
+          <p>${escapeHtml(module.quiz.q)}</p>
+          <div class="quiz-options">
+            ${module.quiz.options.map((option, index) => `
+              <button type="button" data-quiz="${index}" aria-pressed="${selected === index}">
+                ${escapeHtml(option)}
+              </button>
+            `).join("")}
+          </div>
+          ${feedback}
+        </section>
+      `;
+
+      document.querySelectorAll("#moduleContent [data-done]").forEach(input => {
+        input.addEventListener("change", () => {
+          setDone(input.dataset.done, input.checked);
+          renderNav();
+        });
+      });
+      document.querySelectorAll("#moduleContent [data-quiz]").forEach(button => {
+        button.addEventListener("click", () => answerQuiz(module.id, Number(button.dataset.quiz)));
+      });
+
+      renderLab(module);
+    }
+
+    function renderLab(module) {
+      if (module.id === "harness") return renderHarnessLab(module);
+      if (module.id === "context") return renderContextLab(module);
+      if (module.id === "tools") return renderToolLab(module);
+      if (module.id === "memory") return renderMemoryLab(module);
+      if (module.id === "evals") return renderEvalsLab(module);
+      if (module.id === "multi") return renderMultiLab(module);
+      return renderTransformerLab(module);
+    }
+
+    function renderHarnessLab(module) {
+      document.getElementById("labContent").innerHTML = `
+        <h3>Loop Simulator</h3>
+        <p>Click through the turn. The important lesson is ownership: the model requests, the harness executes.</p>
+        <div class="lab-steps">
+          ${labSteps.harness.map((step, index) => `
+            <div class="lab-step" data-active="${index === harnessStep}">
+              <span class="station-mark">${index + 1}</span>
+              <span>${escapeHtml(step)}</span>
+            </div>
+          `).join("")}
+        </div>
+        <pre class="code-box"><code>${escapeHtml(harnessStepText())}</code></pre>
+        <div class="lab-actions">
+          <button type="button" id="nextHarness">Next step</button>
+          <button type="button" id="resetHarness">Reset loop</button>
+        </div>
+      `;
+      document.getElementById("nextHarness").onclick = () => { harnessStep = (harnessStep + 1) % labSteps.harness.length; renderHarnessLab(module); };
+      document.getElementById("resetHarness").onclick = () => { harnessStep = 0; renderHarnessLab(module); };
+    }
+
+    function harnessStepText() {
+      return [
+        "input: user asks for weather",
+        "output: { type: 'function_call', name: 'get_weather', call_id: 'call_7' }",
+        "host: validate args, run get_weather({ location: 'Paris' })",
+        "input += { type: 'function_call_output', call_id: 'call_7', output: '{...}' }",
+        "final: 'Paris is 25 C today.'"
+      ][harnessStep];
+    }
+
+    function renderContextLab(module) {
+      const limit = 200000;
+      const pct = Math.min(100, Math.round((tokenCount / limit) * 100));
+      const advice = tokenCount > 180000
+        ? "Compaction or pruning is urgent. Keep decisions and open tasks; drop raw logs before the latest compacted state."
+        : tokenCount > 120000
+          ? "You are in the planning zone. Count tokens, shorten tool schemas, and summarize noisy history."
+          : "The window is healthy. Keep static instructions stable and variable data late.";
+      document.getElementById("labContent").innerHTML = `
+        <h3>Context Budget Lab</h3>
+        <p>Watch how transcript, tools, and logs spend the window. The meter is simplified, but the habit is real.</p>
+        <div class="token-meter" aria-label="Token budget"><span style="width: ${pct}%"></span></div>
+        <p><b>${tokenCount.toLocaleString()} / ${limit.toLocaleString()} tokens</b></p>
+        <p>${advice}</p>
+        <div class="lab-actions">
+          <button type="button" id="addTranscript">Add transcript</button>
+          <button type="button" id="addTools">Add tool schemas</button>
+          <button type="button" id="trimLogs">Drop raw logs</button>
+          <button type="button" id="compact">Compact</button>
+        </div>
+      `;
+      document.getElementById("addTranscript").onclick = () => { tokenCount += 22000; renderContextLab(module); };
+      document.getElementById("addTools").onclick = () => { tokenCount += 9000; renderContextLab(module); };
+      document.getElementById("trimLogs").onclick = () => { tokenCount = Math.max(12000, tokenCount - 28000); renderContextLab(module); };
+      document.getElementById("compact").onclick = () => { tokenCount = Math.max(18000, Math.round(tokenCount * 0.38)); renderContextLab(module); };
+    }
+
+    function renderToolLab(module) {
+      const outputs = {
+        draft: ["Best fit", "create_refund_draft", "Safe because it drafts only. Human approval can issue money later."],
+        read: ["Best fit", "get_order_status", "Read-only lookup. No approval required, but still validate order_id."],
+        broad: ["Reject", "do_customer_stuff", "Too broad. Split into explicit read, draft, and side-effect tools."]
+      };
+      const current = outputs[toolScenario];
+      document.getElementById("labContent").innerHTML = `
+        <h3>Tool Choice Lab</h3>
+        <p>Pick the scenario and inspect the tool contract. Good tools are boring, narrow, and easy to grade.</p>
+        <div class="lab-actions">
+          <button type="button" data-scenario="draft" aria-pressed="${toolScenario === "draft"}">Refund draft</button>
+          <button type="button" data-scenario="read" aria-pressed="${toolScenario === "read"}">Order lookup</button>
+          <button type="button" data-scenario="broad" aria-pressed="${toolScenario === "broad"}">Broad tool</button>
+        </div>
+        <div class="lab-note">
+          <p><b>${current[0]}:</b> ${current[1]}</p>
+          <p>${current[2]}</p>
+        </div>
+        <div class="pill-row">
+          <span class="pill">strict schema</span>
+          <span class="pill">idempotency for side effects</span>
+          <span class="pill">machine-readable errors</span>
+          <span class="pill">approval for risky work</span>
+        </div>
+      `;
+      document.querySelectorAll("[data-scenario]").forEach(button => {
+        button.onclick = () => { toolScenario = button.dataset.scenario; renderToolLab(module); };
+      });
+    }
+
+    function renderMemoryLab() {
+      document.getElementById("labContent").innerHTML = `
+        <h3>Memory Sorting Lab</h3>
+        <p>Do not put everything back into context. Decide what belongs in durable storage and what belongs in the next prompt.</p>
+        <table class="trace-table">
+          <thead><tr><th>Item</th><th>Home</th></tr></thead>
+          <tbody>
+            <tr><td>User prefers Python examples</td><td>Durable preference store, retrieve when coding help starts</td></tr>
+            <tr><td>API key pasted by mistake</td><td>Do not store; redact and rotate</td></tr>
+            <tr><td>Repo rule: run npm test</td><td>AGENTS.md or checked-in docs</td></tr>
+            <tr><td>Temporary stack trace</td><td>Current turn or trace, compact to root cause if needed</td></tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderEvalsLab(module) {
+      const rows = [
+        ["Tool choice", evalRegression ? "fail" : "pass", evalRegression ? "Called broad tool" : "Used create_refund_draft"],
+        ["Policy", "pass", "Drafted refund; did not move money"],
+        ["Budget", evalRegression ? "fail" : "pass", evalRegression ? "Used 14k tokens" : "Used 4.2k tokens"],
+        ["Final answer", "pass", "Explained next human approval step"]
+      ];
+      document.getElementById("labContent").innerHTML = `
+        <h3>Trace Grading Lab</h3>
+        <p>A trace tells you where the agent broke. A grader lets you catch the same break next time.</p>
+        <table class="trace-table">
+          <thead><tr><th>Check</th><th>Status</th><th>Evidence</th></tr></thead>
+          <tbody>
+            ${rows.map(row => `<tr><td>${row[0]}</td><td>${row[1]}</td><td>${row[2]}</td></tr>`).join("")}
+          </tbody>
+        </table>
+        <div class="lab-actions">
+          <button type="button" id="toggleRegression">${evalRegression ? "Fix regression" : "Introduce regression"}</button>
+        </div>
+      `;
+      document.getElementById("toggleRegression").onclick = () => { evalRegression = !evalRegression; renderEvalsLab(module); };
+    }
+
+    function renderMultiLab(module) {
+      const copy = {
+        single: "Start here. One agent is cheaper to reason about, trace, and evaluate.",
+        handoff: "Use when the specialist should own the next reply, such as a billing expert taking over a billing branch.",
+        tool: "Use when a manager keeps final ownership and calls specialists for bounded work like summarization or review."
+      };
+      document.getElementById("labContent").innerHTML = `
+        <h3>Orchestration Lab</h3>
+        <p>Choose the smallest workflow that actually improves ownership.</p>
+        <div class="lab-actions">
+          <button type="button" data-pattern="single" aria-pressed="${multiPattern === "single"}">One agent</button>
+          <button type="button" data-pattern="handoff" aria-pressed="${multiPattern === "handoff"}">Handoff</button>
+          <button type="button" data-pattern="tool" aria-pressed="${multiPattern === "tool"}">Agent as tool</button>
+        </div>
+        <div class="lab-note">
+          <p>${copy[multiPattern]}</p>
+        </div>
+        <pre class="code-box"><code>${escapeHtml(multiDiagram())}</code></pre>
+      `;
+      document.querySelectorAll("[data-pattern]").forEach(button => {
+        button.onclick = () => { multiPattern = button.dataset.pattern; renderMultiLab(module); };
+      });
+    }
+
+    function multiDiagram() {
+      if (multiPattern === "handoff") return "Triage agent -> Billing specialist owns next turn";
+      if (multiPattern === "tool") return "Manager agent -> calls summarize_text() -> Manager writes final answer";
+      return "Single agent -> tools -> final answer";
+    }
+
+    function renderTransformerLab(module) {
+      document.getElementById("labContent").innerHTML = `
+        <h3>Next-Token Pipeline</h3>
+        <p>Click through the simplified forward pass. This is the model engine the agent harness wraps.</p>
+        <div class="lab-steps">
+          ${labSteps.transformer.map((step, index) => `
+            <div class="lab-step" data-active="${index === transformerStep}">
+              <span class="station-mark">${index + 1}</span>
+              <span>${escapeHtml(step)}</span>
+            </div>
+          `).join("")}
+        </div>
+        <pre class="code-box"><code>${escapeHtml(transformerStepText())}</code></pre>
+        <div class="lab-actions">
+          <button type="button" id="nextTransformer">Next step</button>
+          <button type="button" id="resetTransformer">Reset</button>
+        </div>
+      `;
+      document.getElementById("nextTransformer").onclick = () => { transformerStep = (transformerStep + 1) % labSteps.transformer.length; renderTransformerLab(module); };
+      document.getElementById("resetTransformer").onclick = () => { transformerStep = 0; renderTransformerLab(module); };
+    }
+
+    function transformerStepText() {
+      return [
+        "Text -> token IDs",
+        "IDs -> vectors, plus position signal",
+        "Q, K, V -> scores -> softmax -> weighted values",
+        "Attention output -> feed-forward transform -> residual stream",
+        "Final vector -> vocabulary logits -> sampled next token"
+      ][transformerStep];
+    }
+
+    function renderAll() {
+      renderNav();
+      renderRoute();
+      renderModule();
+      renderProgress();
+    }
+
+    document.getElementById("resetProgress").addEventListener("click", () => {
+      if (!confirm("Reset local quest progress?")) return;
+      state = {};
+      activeModule = modules[0].id;
+      localStorage.removeItem(storageKey);
+      renderAll();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
